@@ -1,0 +1,21 @@
+# Python e ambientes virtuais
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Variáveis secretas
+.env
+.env.local
+.env.production
+
+# Dependências e arquivos temporários
+node_modules/
+dist/
+build/
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db

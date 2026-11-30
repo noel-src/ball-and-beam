@@ -1,0 +1,1596 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ball and Beam: o desafio do equilíbrio</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#F6F9FF;
+  --ink:#0B1B3A;
+  --muted:#51607E;
+  --line:#D6E0F2;
+  --accent:#1F4FFF;
+  --soft:#E3ECFF;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1428;
+    --ink:#EAF0FF;
+    --muted:#93A3C4;
+    --line:#1F2E4D;
+    --accent:#6D93FF;
+    --soft:#14264A;
+    color-scheme:dark;
+  }
+}
+
+:root[data-theme="dark"]{
+  --bg:#0A1428;
+  --ink:#EAF0FF;
+  --muted:#93A3C4;
+  --line:#1F2E4D;
+  --accent:#6D93FF;
+  --soft:#14264A;
+  color-scheme:dark;
+}
+
+html{
+  scroll-padding-top:calc(env(safe-area-inset-top,0px) + 3.5rem);
+}
+
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:400 1.0625rem/1.6 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0 0 auto;
+  height:env(safe-area-inset-top,0px);
+  background:var(--bg);
+  z-index:10;
+}
+
+header{
+  position:sticky;
+  top:env(safe-area-inset-top,0px);
+  z-index:9;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+}
+
+header div{
+  max-width:56rem;
+  margin:0 auto;
+  padding:0 1.5rem;
+  height:3.5rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1.5rem;
+}
+
+header strong{
+  font-weight:600;
+  white-space:nowrap;
+}
+
+nav{
+  display:flex;
+  gap:1.5rem;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+
+nav::-webkit-scrollbar{display:none}
+
+nav a{
+  color:var(--muted);
+  text-decoration:none;
+  font-size:.9375rem;
+  white-space:nowrap;
+  padding:.25rem 0;
+  border-bottom:2px solid transparent;
+}
+
+nav a:hover{color:var(--ink)}
+
+nav a.on{
+  color:var(--ink);
+  border-bottom-color:var(--accent);
+}
+
+a:focus-visible,button:focus-visible,svg:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
+
+main{
+  max-width:56rem;
+  margin:0 auto;
+  padding:0 1.5rem;
+}
+
+section{padding:5rem 0 0}
+
+h1{
+  font-weight:300;
+  font-size:clamp(2.75rem,9vw,5.5rem);
+  line-height:1;
+  letter-spacing:-.03em;
+  margin:0 0 .75rem;
+}
+
+h2{
+  font-weight:500;
+  font-size:1.5rem;
+  letter-spacing:-.01em;
+  margin:0 0 .5rem;
+}
+
+h3{
+  font-weight:600;
+  font-size:1rem;
+  margin:0 0 .25rem;
+}
+
+p{
+  margin:0;
+  max-width:38rem;
+  color:var(--muted);
+}
+
+.sub{
+  font-size:1.5rem;
+  font-weight:300;
+  color:var(--accent);
+  margin-bottom:1.5rem;
+}
+
+.hero{padding-top:5rem}
+
+.hero .lead{
+  font-size:1.25rem;
+  color:var(--ink);
+}
+
+.facts,.steps,.res,.two{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1.5rem 2rem;
+}
+
+.facts{margin:3rem 0 0}
+
+.two{
+  grid-template-columns:repeat(2,1fr);
+  margin-top:2.5rem;
+}
+
+.facts div,.steps div,.res div,.two div{
+  border-top:2px solid var(--ink);
+  padding-top:1rem;
+}
+
+.facts dt{
+  color:var(--muted);
+  font-size:.9375rem;
+}
+
+.facts dd{
+  margin:.15rem 0 0;
+  font-weight:500;
+}
+
+.steps{margin-top:2rem}
+
+.steps p,.two p{font-size:1rem}
+
+.challenge{
+  margin-top:3rem;
+  padding:1.25rem 1.5rem;
+  background:var(--soft);
+  border-left:3px solid var(--accent);
+}
+
+.challenge p{
+  color:var(--ink);
+  max-width:none;
+}
+
+.note{
+  margin-top:1.5rem;
+  font-size:.9375rem;
+}
+
+.parts{
+  margin:2.5rem 0 0;
+  padding:0;
+  list-style:none;
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:0 2rem;
+}
+
+.parts li{
+  border-top:1px solid var(--line);
+  padding:1rem 0;
+}
+
+.parts li span{
+  display:block;
+  color:var(--muted);
+  font-size:.9375rem;
+}
+
+.terms{
+  margin-top:2rem;
+  display:grid;
+  gap:1.5rem;
+}
+
+.terms div{
+  display:grid;
+  grid-template-columns:11rem 1fr;
+  gap:1rem;
+  border-top:1px solid var(--line);
+  padding-top:1rem;
+}
+
+.eq{
+  margin-top:1.5rem;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+  font-size:1.0625rem;
+}
+
+.params{
+  margin-top:2rem;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1.5rem 2rem;
+}
+
+.params div{
+  border-top:1px solid var(--line);
+  padding-top:.75rem;
+}
+
+.params b{
+  display:block;
+  font-weight:400;
+  font-size:1.5rem;
+  font-variant-numeric:tabular-nums;
+}
+
+.params span{
+  color:var(--muted);
+  font-size:.9375rem;
+}
+
+.sim{
+  margin-top:2rem;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+
+.sim svg{
+  display:block;
+  width:100%;
+  height:auto;
+  touch-action:manipulation;
+  cursor:crosshair;
+}
+
+.bar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:1rem 2rem;
+  align-items:center;
+  justify-content:space-between;
+  padding:1rem 0 1.25rem;
+}
+
+.read{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem 2rem;
+  font-variant-numeric:tabular-nums;
+  font-size:.9375rem;
+}
+
+.read span{color:var(--muted)}
+
+.read b{font-weight:500}
+
+.btns{
+  display:flex;
+  gap:.5rem;
+}
+
+button{
+  font:inherit;
+  font-size:.9375rem;
+  color:var(--ink);
+  background:transparent;
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:.45rem 1.1rem;
+  cursor:pointer;
+}
+
+button:hover{border-color:var(--ink)}
+
+button[aria-pressed="true"]{
+  background:var(--ink);
+  color:var(--bg);
+  border-color:var(--ink);
+}
+
+.hint{
+  font-size:.9375rem;
+  margin-top:.75rem;
+}
+
+.res{margin-top:1.5rem}
+
+.res b{
+  display:block;
+  font-weight:300;
+  font-size:2.25rem;
+  line-height:1.1;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+
+.res span{
+  color:var(--muted);
+  font-size:.9375rem;
+}
+
+.sub2{margin-top:3rem}
+
+/* PAINEL DO PROTOTIPO */
+
+.panel{
+  margin-top:2rem;
+  padding:1.5rem;
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+
+.panel-title{
+  margin-bottom:1rem;
+}
+
+.connection{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  margin-top:1.5rem;
+  font-size:.9rem;
+  color:var(--muted);
+}
+
+.connection-dot{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#D69E36;
+  flex-shrink:0;
+}
+
+.connection-dot.online{background:#22A06B}
+.connection-dot.offline{background:#D69E36}
+
+.status-value{
+  font-size:1.5rem!important;
+  font-weight:400!important;
+  margin-bottom:.25rem;
+}
+
+.status-label{
+  color:var(--muted);
+  font-size:.9375rem;
+}
+
+.table-wrap{
+  overflow-x:auto;
+  margin-top:1.25rem;
+}
+
+.ranking-table{
+  width:100%;
+  border-collapse:collapse;
+  text-align:left;
+  font-size:.9375rem;
+}
+
+.ranking-table th,
+.ranking-table td{
+  padding:.85rem .75rem;
+  border-bottom:1px solid var(--line);
+}
+
+.ranking-table th{
+  color:var(--muted);
+  font-weight:500;
+}
+
+.ranking-table td{
+  font-variant-numeric:tabular-nums;
+}
+
+.ranking-table td:last-child,
+.ranking-table th:last-child{
+  text-align:right;
+}
+
+.empty-ranking{
+  text-align:center;
+  color:var(--muted);
+  padding:1.5rem!important;
+}
+
+footer{
+  margin-top:6rem;
+  padding:1.5rem 0 3rem;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:.9375rem;
+}
+
+footer p{max-width:none}
+
+@media (max-width:640px){
+  .steps,.parts,.facts,.res,.two{
+    grid-template-columns:1fr;
+  }
+
+  .params{grid-template-columns:repeat(2,1fr)}
+
+  .terms div{
+    grid-template-columns:1fr;
+    gap:.25rem;
+  }
+
+  .hero{padding-top:3.5rem}
+
+  .panel{padding:1rem}
+
+  header div{gap:1rem}
+  nav{gap:1rem}
+}
+
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+</head>
+
+<body>
+
+<header>
+  <div>
+    <strong>Ball and Beam</strong>
+    <nav aria-label="Seções">
+      <a href="#projeto">Projeto</a>
+      <a href="#sistema">Sistema</a>
+      <a href="#controle-pid">Controle PID</a>
+      <a href="#simulador">Simulador</a>
+      <a href="#resultados">Resultados</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section id="projeto" class="hero">
+
+  <h1>Ball and Beam</h1>
+
+  <p class="sub">O desafio do equilíbrio</p>
+
+  <p class="lead">
+    Um protótipo que equilibra uma esfera sobre uma barra de 40 cm.
+    Ele se controla sozinho, com um controlador PID, ou é guiado pelas
+    suas mãos, através de uma câmera.
+  </p>
+
+  <dl class="facts">
+    <div>
+      <dt>Natureza</dt>
+      <dd>Projeto independente</dd>
+    </div>
+
+    <div>
+      <dt>Instituição</dt>
+      <dd>Universidade Federal do Ceará (UFC)</dd>
+    </div>
+
+    <div>
+      <dt>Apresentação</dt>
+      <dd>7ª ExpoIoT</dd>
+    </div>
+  </dl>
+
+  <div class="challenge">
+    <h3>O desafio</h3>
+    <p>
+      Controle a barra com as mãos e mantenha a esfera entre
+      14 e 19,7 cm por 8 segundos seguidos.
+    </p>
+  </div>
+
+</section>
+
+<section id="sistema">
+
+  <h2>Sistema</h2>
+
+  <p>
+    Um sensor mede, um controlador decide e um servo inclina a barra.
+    O ciclo se repete continuamente.
+  </p>
+
+  <div class="steps">
+
+    <div>
+      <h3>Medir</h3>
+      <p>
+        O sensor ultrassônico envia um pulso de som e mede o tempo
+        do eco. O tempo vira distância e a distância vira a posição
+        da esfera na barra.
+      </p>
+    </div>
+
+    <div>
+      <h3>Calcular</h3>
+      <p>
+        A posição é comparada com a posição desejada.
+        A diferença é o erro.
+      </p>
+    </div>
+
+    <div>
+      <h3>Ajustar</h3>
+      <p>
+        O servomotor muda a inclinação da barra e a esfera rola.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="two">
+
+    <div>
+      <h3>Modo automático</h3>
+      <p>
+        Um controlador PID tenta manter a esfera parada em uma
+        posição definida.
+      </p>
+    </div>
+
+    <div>
+      <h3>Modo manual</h3>
+      <p>
+        Uma webcam e a biblioteca MediaPipe identificam as duas mãos.
+        A diferença de altura entre elas define o ângulo do servo,
+        e mãos niveladas deixam a barra na horizontal.
+        Uma zona morta ignora movimentos muito pequenos.
+      </p>
+    </div>
+
+  </div>
+
+  <ul class="parts">
+    <li>
+      Arduino Uno
+      <span>Controla o sistema e conversa com o notebook</span>
+    </li>
+
+    <li>
+      Sensor ultrassônico HC-SR04
+      <span>Mede a distância até a esfera</span>
+    </li>
+
+    <li>
+      Servomotor Futaba S3003
+      <span>Inclina a barra</span>
+    </li>
+
+    <li>
+      Barra de 40 cm e esfera
+      <span>Onde a esfera rola</span>
+    </li>
+
+    <li>
+      Notebook com Python
+      <span>Interface, câmera e registro de dados</span>
+    </li>
+
+    <li>
+      Webcam
+      <span>Captura as mãos no modo manual</span>
+    </li>
+  </ul>
+
+</section>
+
+<section id="controle-pid">
+
+  <h2>Controle PID</h2>
+
+  <p>
+    O controlador decide o ângulo da barra somando três reações
+    ao erro, a distância entre a esfera e a posição desejada.
+  </p>
+
+  <div class="terms">
+
+    <div>
+      <h3>Proporcional (P)</h3>
+      <p>
+        Reage ao erro atual: quanto mais longe do alvo,
+        maior a correção.
+      </p>
+    </div>
+
+    <div>
+      <h3>Integral (I)</h3>
+      <p>
+        Soma o erro ao longo do tempo e corrige um desvio
+        que persiste.
+      </p>
+    </div>
+
+    <div>
+      <h3>Derivativo (D)</h3>
+      <p>
+        Olha a variação do erro e antecipa a tendência,
+        freando antes de passar do alvo.
+      </p>
+    </div>
+
+  </div>
+
+  <p class="eq">
+    u(t) = Kp · e(t) + Ki · ∫e(t) dt + Kd · de(t)/dt
+  </p>
+
+  <p class="note">
+    Kp, Ki e Kd são ganhos usados no cálculo.
+    O resultado, u(t), é o que vira o comando do servo.
+  </p>
+
+  <div class="params">
+
+    <div>
+      <b>17,70 cm</b>
+      <span>Posição desejada</span>
+    </div>
+
+    <div>
+      <b>0,6</b>
+      <span>Kp</span>
+    </div>
+
+    <div>
+      <b>0,17</b>
+      <span>Ki</span>
+    </div>
+
+    <div>
+      <b>0,01</b>
+      <span>Kd</span>
+    </div>
+
+  </div>
+
+  <p class="note">
+    Ajustes atuais do protótipo. O controle considera a esfera
+    estabilizada entre 17,65 e 17,75 cm.
+  </p>
+
+</section>
+
+<section id="simulador">
+
+  <h2>Simulador</h2>
+
+  <p>
+    Um modelo simplificado para ver o efeito do controle.
+    Ele ilustra a ideia e não reproduz as medições do protótipo.
+  </p>
+
+  <div class="sim">
+
+    <svg id="svg" viewBox="0 0 800 300" role="img"
+      aria-label="Simulação: uma bola equilibrada sobre uma barra que se inclina. Clique na barra para escolher a posição desejada."
+      tabindex="0">
+
+      <path d="M400 200 L372 262 L428 262 Z"
+        fill="none" stroke="var(--line)" stroke-width="2"
+        stroke-linejoin="round"/>
+
+      <line x1="330" y1="262" x2="470" y2="262"
+        stroke="var(--line)" stroke-width="2"/>
+
+      <g id="beam">
+
+        <rect x="298" y="204" width="96.9" height="6"
+          rx="3" fill="var(--accent)" opacity=".3"/>
+
+        <line x1="60" y1="200" x2="740" y2="200"
+          stroke="var(--ink)" stroke-width="6"
+          stroke-linecap="round"/>
+
+        <path id="tgt" d="M0 214 L-7 228 L7 228 Z"
+          fill="var(--accent)"/>
+
+        <g id="ball">
+          <circle r="16" fill="var(--accent)"/>
+          <line x1="0" y1="0" x2="0" y2="-14"
+            stroke="var(--bg)" stroke-width="2.5"
+            stroke-linecap="round"/>
+        </g>
+
+      </g>
+
+      <circle cx="400" cy="200" r="5"
+        fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+
+    </svg>
+
+    <div class="bar">
+
+      <div class="read">
+        <div><span>Posição </span><b id="rx">0</b></div>
+        <div><span>Alvo </span><b id="rr">0</b></div>
+        <div><span>Ângulo </span><b id="rt">0</b></div>
+        <div><span>Na faixa </span><b id="rb">0</b></div>
+      </div>
+
+      <div class="btns">
+        <button id="ctl" aria-pressed="true">
+          Controle ligado
+        </button>
+
+        <button id="push">
+          Empurrar a esfera
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <p class="hint">
+    Clique na barra para escolher onde a esfera deve parar.
+    A faixa azul sob a barra é a área do desafio, de 14 a 19,7 cm.
+    Desligue o controle para ver o que acontece sem ele.
+  </p>
+
+</section>
+
+<section id="resultados">
+
+  <h2>Resultados</h2>
+
+  <h3 class="sub2">Na simulação</h3>
+
+  <p>Medidos a cada vez que você muda o alvo no simulador.</p>
+
+  <div class="res">
+
+    <div>
+      <b id="m-os">—</b>
+      <span>Ultrapassagem do alvo</span>
+    </div>
+
+    <div>
+      <b id="m-ts">—</b>
+      <span>Tempo para estabilizar</span>
+    </div>
+
+    <div>
+      <b id="m-er">—</b>
+      <span>Erro final</span>
+    </div>
+
+  </div>
+
+  <h3 class="sub2">No protótipo</h3>
+
+  <p>
+    Acompanhe o estado do equipamento e os resultados
+    registrados durante o desafio.
+  </p>
+
+  <div class="panel">
+
+    <h3 class="panel-title">Estado do protótipo</h3>
+
+    <div class="res">
+
+      <div>
+        <b class="status-value" id="status-camera">—</b>
+        <span class="status-label">Câmera</span>
+      </div>
+
+      <div>
+        <b class="status-value" id="status-arduino">—</b>
+        <span class="status-label">Arduino</span>
+      </div>
+
+      <div>
+        <b class="status-value" id="status-sensor">—</b>
+        <span class="status-label">Sensor</span>
+      </div>
+
+      <div>
+        <b class="status-value" id="posicao-bolinha">—</b>
+        <span class="status-label">Posição da esfera</span>
+      </div>
+
+    </div>
+
+    <div class="connection">
+      <span class="connection-dot offline" id="connection-dot"></span>
+      <span id="conexao-supabase">Conectando ao banco de dados...</span>
+    </div>
+
+  </div>
+
+  <h3 class="sub2">Ranking dos participantes</h3>
+
+  <p>
+    Somente resultados vinculados a participantes humanos,
+    organizados pelo menor tempo total de conclusão.
+  </p>
+
+  <div class="table-wrap">
+    <table class="ranking-table">
+      <thead>
+        <tr>
+          <th>Pos.</th>
+          <th>Participante</th>
+          <th>Tempo</th>
+        </tr>
+      </thead>
+      <tbody id="ranking-corpo">
+        <tr>
+          <td colspan="3" class="empty-ranking">
+            Aguardando resultados...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub2">Ranking da máquina</h3>
+
+  <p>
+    Resultados registrados pelo controle automático PID,
+    separados do ranking dos participantes.
+  </p>
+
+  <div class="table-wrap">
+    <table class="ranking-table">
+      <thead>
+        <tr>
+          <th>Pos.</th>
+          <th>Máquina</th>
+          <th>Tempo</th>
+        </tr>
+      </thead>
+      <tbody id="ranking-maquinas-corpo">
+        <tr>
+          <td colspan="3" class="empty-ranking">
+            Aguardando resultados da máquina...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub2">Estatísticas dos participantes</h3>
+
+  <div class="res">
+
+    <div>
+      <b id="total-tentativas">—</b>
+      <span>Tentativas concluídas</span>
+    </div>
+
+    <div>
+      <b id="melhor-tempo">—</b>
+      <span>Melhor tempo</span>
+    </div>
+
+    <div>
+      <b id="media-tempo">—</b>
+      <span>Média de conclusão</span>
+    </div>
+
+  </div>
+
+  <p class="note">
+    Os resultados apresentados aqui são provenientes do banco
+    de dados do projeto. A simulação não interfere no ranking.
+  </p>
+
+</section>
+
+<footer>
+  <p>
+    Projeto independente da Universidade Federal do Ceará (UFC),
+    apresentado na 7ª ExpoIoT.
+  </p>
+</footer>
+
+</main>
+
+<!-- SIMULADOR ORIGINAL -->
+
+<script>
+(function(){
+
+  var $=function(i){return document.getElementById(i)};
+
+  var svg=$('svg'),
+      beam=$('beam'),
+      ball=$('ball'),
+      tgt=$('tgt'),
+      rx=$('rx'),
+      rr=$('rr'),
+      rt=$('rt'),
+      rb=$('rb'),
+      ctl=$('ctl'),
+      push=$('push'),
+      mos=$('m-os'),
+      mts=$('m-ts'),
+      mer=$('m-er');
+
+  var L=680,R=16,CM=40;
+  var x=-0.38,v=0,th=0,I=0,
+      ref=17.7/CM-0.5,
+      on=true,
+      last=performance.now(),
+      clock=0,
+      inband=0,
+      m=null;
+
+  function clamp(a,lo,hi){
+    return Math.max(lo,Math.min(hi,a));
+  }
+
+  function f(n,d){
+    return n.toFixed(d).replace('.',',');
+  }
+
+  function pos(u){
+    return (u+0.5)*CM;
+  }
+
+  function setRef(r){
+
+    ref=clamp(r,-0.45,0.45);
+    I=0;
+
+    var d=ref-x;
+
+    m=(on&&Math.abs(d)>0.05)
+      ?{t0:clock,d:Math.abs(d),s:d>0?1:-1,os:0,calm:0}
+      :null;
+
+    if(m){
+      mos.textContent=mts.textContent=mer.textContent='…';
+    }
+  }
+
+  function measure(dt){
+
+    if(!m)return;
+
+    m.os=Math.max(m.os,m.s*(x-ref)/m.d*100);
+
+    var e=Math.abs(ref-x);
+
+    m.calm=(e<0.01&&Math.abs(v)<0.05)
+      ?m.calm+dt:0;
+
+    if(m.calm>0.5){
+
+      mos.textContent=f(m.os,0)+' %';
+      mts.textContent=f(clock-m.t0-0.5,1)+' s';
+      mer.textContent=f(e*CM,2)+' cm';
+
+      m=null;
+    }
+  }
+
+  function step(dt){
+
+    var cmd;
+
+    if(on){
+
+      var e=ref-x;
+
+      I=clamp(I+e*dt,-0.3,0.3);
+
+      cmd=clamp(0.6*e-0.26*v+0.05*I,-0.35,0.35);
+
+    }else{
+
+      cmd=0.05;
+
+    }
+
+    th+=(cmd-th)*Math.min(1,dt/0.08);
+
+    v+=(17.5*Math.sin(th)-0.4*v)*dt;
+
+    x+=v*dt;
+
+    if(x>0.47){
+      x=0.47;
+      v*=-0.3;
+    }
+
+    if(x<-0.47){
+      x=-0.47;
+      v*=-0.3;
+    }
+
+    var p=pos(x);
+
+    inband=(p>=14&&p<=19.7)?inband+dt:0;
+
+    clock+=dt;
+
+    measure(dt);
+  }
+
+  function draw(){
+
+    beam.setAttribute(
+      'transform',
+      'rotate('+(th*180/Math.PI).toFixed(2)+' 400 200)'
+    );
+
+    ball.setAttribute(
+      'transform',
+      'translate('+(400+x*L).toFixed(1)+' '+(200-3-R)+') rotate('+((x*L/R)*180/Math.PI).toFixed(1)+')'
+    );
+
+    tgt.setAttribute(
+      'transform',
+      'translate('+(400+ref*L).toFixed(1)+' 0)'
+    );
+
+    rx.textContent=f(pos(x),1)+' cm';
+    rr.textContent=f(pos(ref),1)+' cm';
+    rt.textContent=f(th*180/Math.PI,1)+'°';
+
+    rb.textContent=inband>=8
+      ?'8,0 s, concluído'
+      :f(inband,1)+' de 8 s';
+  }
+
+  function frame(t){
+
+    var dt=Math.min(0.03,(t-last)/1000);
+
+    last=t;
+
+    step(dt/2);
+    step(dt/2);
+
+    draw();
+
+    requestAnimationFrame(frame);
+  }
+
+  svg.addEventListener('pointerdown',function(ev){
+
+    var r=svg.getBoundingClientRect();
+
+    setRef(((ev.clientX-r.left)/r.width*800-400)/L);
+
+  });
+
+  svg.addEventListener('keydown',function(ev){
+
+    if(ev.key==='ArrowLeft'){
+      ev.preventDefault();
+      setRef(ref-0.05);
+    }
+
+    if(ev.key==='ArrowRight'){
+      ev.preventDefault();
+      setRef(ref+0.05);
+    }
+
+  });
+
+  ctl.addEventListener('click',function(){
+
+    on=!on;
+    I=0;
+    m=null;
+
+    ctl.setAttribute('aria-pressed',on);
+
+    ctl.textContent=on
+      ?'Controle ligado'
+      :'Controle desligado';
+
+    if(!on){
+      mos.textContent=mts.textContent=mer.textContent='—';
+    }
+
+  });
+
+  push.addEventListener('click',function(){
+
+    v+=(Math.random()<0.5?-1:1)*0.9;
+
+    if(on)setRef(ref);
+
+  });
+
+  setRef(ref);
+
+  requestAnimationFrame(frame);
+
+  var links=[].slice.call(document.querySelectorAll('nav a'));
+
+  var secs=links.map(function(a){
+    return $(a.getAttribute('href').slice(1));
+  });
+
+  function mark(){
+
+    var y=window.scrollY+window.innerHeight*0.35;
+    var cur=0;
+
+    secs.forEach(function(s,i){
+      if(s.offsetTop<=y)cur=i;
+    });
+
+    if(window.innerHeight+window.scrollY>=document.body.scrollHeight-4){
+      cur=secs.length-1;
+    }
+
+    links.forEach(function(a,i){
+      a.classList.toggle('on',i===cur);
+    });
+
+  }
+
+  window.addEventListener('scroll',mark,{passive:true});
+  window.addEventListener('resize',mark);
+
+  mark();
+
+})();
+</script>
+
+<!-- INTEGRACAO SUPABASE -->
+
+<script>
+(function(){
+
+  const SUPABASE_URL =
+    'https://wxiiappnqujiwheyhhqz.supabase.co';
+
+  const SUPABASE_KEY =
+    'sb_publishable_unVOb6s_S3FP66YrMqu26A_fYDamLDZ';
+
+  const $ = id => document.getElementById(id);
+
+  const dot = $('connection-dot');
+  const message = $('conexao-supabase');
+
+  function setConnection(online,text){
+
+    dot.classList.toggle('online',online);
+    dot.classList.toggle('offline',!online);
+
+    message.textContent=text;
+  }
+
+  function setStatus(id,connected){
+
+    const el=$(id);
+
+    el.textContent=connected?'Online':'Offline';
+  }
+
+  function formatTime(value){
+
+    return Number(value).toFixed(2).replace('.',',')+' s';
+  }
+
+  function showError(name,error){
+
+    console.error(name,error);
+  }
+
+  if(!window.supabase){
+
+    setConnection(false,'Biblioteca Supabase não carregada.');
+    return;
+  }
+
+  const db=window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  async function carregarEstado(){
+
+    const {data,error}=await db
+      .from('estado_sistema')
+      .select('*')
+      .eq('id',1)
+      .maybeSingle();
+
+    if(error){
+
+      showError('Erro ao consultar estado:',error);
+
+      return false;
+    }
+
+    if(!data){
+
+      setStatus('status-camera',false);
+      setStatus('status-arduino',false);
+      setStatus('status-sensor',false);
+
+      $('posicao-bolinha').textContent='—';
+
+      return true;
+    }
+
+    setStatus(
+      'status-camera',
+      data.camera_conectada
+    );
+
+    setStatus(
+      'status-arduino',
+      data.arduino_conectado
+    );
+
+    setStatus(
+      'status-sensor',
+      data.sensor_conectado
+    );
+
+    $('posicao-bolinha').textContent=
+      data.posicao_bolinha===null
+        ?'—'
+        :Number(data.posicao_bolinha).toFixed(2).replace('.',',')+' cm';
+
+    return true;
+  }
+
+  function mostrarRankingVazio(corpo, mensagem){
+
+    corpo.replaceChildren();
+
+    const linha=document.createElement('tr');
+    const celula=document.createElement('td');
+
+    celula.colSpan=3;
+    celula.className='empty-ranking';
+    celula.textContent=mensagem;
+
+    linha.appendChild(celula);
+    corpo.appendChild(linha);
+  }
+
+  async function carregarRanking(){
+
+    const corpo=$('ranking-corpo');
+
+    const {data,error}=await db
+      .from('tentativas')
+      .select('id,tempo_segundos,participantes(nome)')
+      .eq('concluido',true)
+      .not('participante_id','is',null)
+      .order('tempo_segundos',{ascending:true})
+      .limit(10);
+
+    if(error){
+
+      showError('Erro ao carregar ranking dos participantes:',error);
+
+      mostrarRankingVazio(
+        corpo,
+        'Não foi possível carregar o ranking dos participantes.'
+      );
+
+      return null;
+    }
+
+    corpo.replaceChildren();
+
+    if(!data||data.length===0){
+
+      mostrarRankingVazio(
+        corpo,
+        'Nenhum resultado de participante registrado ainda.'
+      );
+
+      return [];
+    }
+
+    data.forEach((item,index)=>{
+
+      const linha=document.createElement('tr');
+
+      const nome=item.participantes?.nome||'Participante sem nome';
+
+      [
+        index+1,
+        nome,
+        formatTime(item.tempo_segundos)
+      ].forEach(valor=>{
+
+        const celula=document.createElement('td');
+        celula.textContent=valor;
+        linha.appendChild(celula);
+
+      });
+
+      corpo.appendChild(linha);
+
+    });
+
+    return data;
+  }
+
+  async function carregarRankingMaquinas(){
+
+    const corpo=$('ranking-maquinas-corpo');
+
+    const {data,error}=await db
+      .from('tentativas')
+      .select('id,tempo_segundos,maquinas(nome)')
+      .eq('concluido',true)
+      .not('maquina_id','is',null)
+      .order('tempo_segundos',{ascending:true})
+      .limit(10);
+
+    if(error){
+
+      showError('Erro ao carregar ranking das máquinas:',error);
+
+      mostrarRankingVazio(
+        corpo,
+        'Não foi possível carregar o ranking das máquinas. Verifique a relação maquina_id com a tabela maquinas.'
+      );
+
+      return null;
+    }
+
+    corpo.replaceChildren();
+
+    if(!data||data.length===0){
+
+      mostrarRankingVazio(
+        corpo,
+        'Nenhuma vitória da máquina registrada ainda.'
+      );
+
+      return [];
+    }
+
+    data.forEach((item,index)=>{
+
+      const linha=document.createElement('tr');
+
+      const nome=item.maquinas?.nome||'Máquina sem nome';
+
+      [
+        index+1,
+        nome,
+        formatTime(item.tempo_segundos)
+      ].forEach(valor=>{
+
+        const celula=document.createElement('td');
+        celula.textContent=valor;
+        linha.appendChild(celula);
+
+      });
+
+      corpo.appendChild(linha);
+
+    });
+
+    return data;
+  }
+
+  async function carregarEstatisticas(){
+
+    const {data,error}=await db
+      .from('tentativas')
+      .select('tempo_segundos')
+      .eq('concluido',true)
+      .not('participante_id','is',null);
+
+    if(error){
+
+      showError('Erro ao carregar estatísticas:',error);
+
+      return;
+    }
+
+    const tempos=(data||[])
+      .map(item=>Number(item.tempo_segundos))
+      .filter(value=>Number.isFinite(value));
+
+    $('total-tentativas').textContent=tempos.length;
+
+    if(tempos.length===0){
+
+      $('melhor-tempo').textContent='—';
+      $('media-tempo').textContent='—';
+
+      return;
+    }
+
+    const melhor=Math.min(...tempos);
+
+    const media=tempos.reduce((a,b)=>a+b,0)/tempos.length;
+
+    $('melhor-tempo').textContent=formatTime(melhor);
+
+    $('media-tempo').textContent=formatTime(media);
+  }
+
+  async function atualizarTudo(){
+
+    const resultados=await Promise.all([
+      carregarEstado(),
+      carregarRanking(),
+      carregarRankingMaquinas(),
+      carregarEstatisticas()
+    ]);
+
+    return resultados[0] &&
+      resultados[1]!==null &&
+      resultados[2]!==null;
+  }
+
+  async function iniciar(){
+
+    try{
+
+      const sucesso=await atualizarTudo();
+
+      if(sucesso){
+
+        setConnection(
+          true,
+          'Conectado ao Supabase.'
+        );
+
+      }else{
+
+        setConnection(
+          false,
+          'Conectado, mas houve erro ao consultar os dados.'
+        );
+
+      }
+
+      db.channel('ball-and-beam-atualizacoes')
+
+        .on(
+          'postgres_changes',
+          {
+            event:'*',
+            schema:'public',
+            table:'estado_sistema'
+          },
+          carregarEstado
+        )
+
+        .on(
+          'postgres_changes',
+          {
+            event:'*',
+            schema:'public',
+            table:'tentativas'
+          },
+          async function(){
+
+            await carregarRanking();
+            await carregarRankingMaquinas();
+            await carregarEstatisticas();
+
+          }
+        )
+
+        .subscribe(status=>{
+
+          if(status==='SUBSCRIBED'){
+
+            setConnection(
+              true,
+              'Conectado ao Supabase. Atualização em tempo real ativa.'
+            );
+
+          }
+
+          if(status==='CHANNEL_ERROR' || status==='TIMED_OUT'){
+
+            setConnection(
+              false,
+              'Conexão em tempo real indisponível. Tentando novamente...'
+            );
+
+          }
+
+        });
+
+      // Atualizações periódicas como alternativa
+      // caso alguma notificação não chegue.
+
+      setInterval(carregarEstado,5000);
+
+      setInterval(async function(){
+
+        await carregarRanking();
+        await carregarRankingMaquinas();
+        await carregarEstatisticas();
+
+      },15000);
+
+    }catch(error){
+
+      console.error('Erro na integração Supabase:',error);
+
+      setConnection(
+        false,
+        'Não foi possível conectar ao Supabase.'
+      );
+
+    }
+
+  }
+
+  iniciar();
+
+})();
+</script>
+
+</body>
+</html>
