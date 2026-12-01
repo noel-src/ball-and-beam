@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -119,6 +119,33 @@ nav a:hover{color:var(--ink)}
 nav a.on{
   color:var(--ink);
   border-bottom-color:var(--accent);
+}
+
+/* BOTAO DE TELA CHEIA */
+
+.fullscreen-btn{
+  flex-shrink:0;
+  padding:.4rem .8rem;
+  font-size:.85rem;
+  white-space:nowrap;
+  border-radius:8px;
+  background:var(--soft);
+  border:1px solid var(--line);
+}
+
+.fullscreen-btn:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+}
+
+body:fullscreen{
+  overflow-y:auto;
+  background:var(--bg);
+}
+
+body:fullscreen header{
+  position:sticky;
+  top:0;
 }
 
 a:focus-visible,button:focus-visible,svg:focus-visible{
@@ -479,10 +506,22 @@ footer p{max-width:none}
 
   .panel{padding:1rem}
 
-  header div{gap:1rem}
-  nav{gap:1rem}
-}
+  header div{
+    padding:0 .75rem;
+    gap:.5rem;
+  }
 
+  header strong{
+    font-size:.9rem;
+  }
+
+  nav{gap:.65rem}
+
+  .fullscreen-btn{
+    font-size:.75rem;
+    padding:.35rem .55rem;
+  }
+}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -501,6 +540,11 @@ footer p{max-width:none}
       <a href="#simulador">Simulador</a>
       <a href="#resultados">Resultados</a>
     </nav>
+
+    <button id="fullscreen-btn" class="fullscreen-btn"
+      type="button" aria-label="Ativar tela cheia">
+      ⛶ Tela cheia
+    </button>
   </div>
 </header>
 
@@ -1592,5 +1636,64 @@ footer p{max-width:none}
 })();
 </script>
 
+<!-- CONTROLE DE TELA CHEIA -->
+
+<script>
+(function(){
+
+  const btn = document.getElementById('fullscreen-btn');
+
+  function atualizarBotao(){
+
+    const ativo = !!document.fullscreenElement;
+
+    btn.textContent = ativo
+      ? '⛶ Sair da tela cheia'
+      : '⛶ Tela cheia';
+
+    btn.setAttribute(
+      'aria-label',
+      ativo ? 'Sair da tela cheia' : 'Ativar tela cheia'
+    );
+
+  }
+
+  btn.addEventListener('click', async function(){
+
+    try{
+
+      if(!document.fullscreenElement){
+
+        await document.documentElement.requestFullscreen();
+
+      }else{
+
+        await document.exitFullscreen();
+
+      }
+
+    }catch(error){
+
+      console.error('Não foi possível ativar tela cheia:',error);
+
+      alert(
+        'Seu navegador não permitiu ativar a tela cheia. Tente novamente pelo navegador.'
+      );
+
+    }
+
+  });
+
+  document.addEventListener(
+    'fullscreenchange',
+    atualizarBotao
+  );
+
+  atualizarBotao();
+
+})();
+</script>
+
 </body>
 </html>
+```
