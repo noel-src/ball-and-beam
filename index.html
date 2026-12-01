@@ -121,6 +121,28 @@ nav a.on{
   border-bottom-color:var(--accent);
 }
 
+
+.theme-toggle{
+  flex-shrink:0;
+  align-self:center;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:2rem;
+  height:2rem;
+  padding:0;
+  font-size:1.05rem;
+  line-height:1;
+  border-radius:50%;
+  background:var(--soft);
+  border:1px solid var(--line);
+  color:var(--ink);
+}
+.theme-toggle:hover{
+  border-color:var(--accent);
+  color:var(--accent);
+}
+
 /* BOTAO DE TELA CHEIA */
 
 .fullscreen-btn{
@@ -480,15 +502,142 @@ button[aria-pressed="true"]{
   padding:1.5rem!important;
 }
 
+.ranking-actions{
+  display:flex;
+  justify-content:center;
+  margin-top:1rem;
+}
+
+.ranking-toggle{
+  color:var(--accent);
+  border-color:var(--line);
+  padding:.5rem 1.25rem;
+}
+
+.ranking-toggle:hover{
+  border-color:var(--accent);
+}
+
+.tools-panel{
+  margin-top:2rem;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+
+.tools-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1.5rem 2rem;
+  margin-top:1.5rem;
+}
+
+.tool-item{
+  border-top:1px solid var(--line);
+  padding-top:1rem;
+}
+
+.tool-item p{
+  font-size:.9375rem;
+}
+
+.tool-logos{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:1.5rem;
+  margin-top:5rem;
+  margin-bottom:-4rem;
+  padding:0;
+  border-top:0;
+}
+
+.tool-logo{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:48px;
+  height:48px;
+  padding:5px;
+  border:0;
+  border-radius:10px;
+  background:transparent;
+  cursor:pointer;
+  transition:transform .2s ease, background .2s ease;
+}
+
+.tool-logo img{
+  display:block;
+  width:38px;
+  height:38px;
+  object-fit:contain;
+}
+
+:root[data-theme="dark"] .tool-logo img[src*="github"],
+:root[data-theme="dark"] .tool-logo img[src*="flask"]{
+  filter:invert(1);
+}
+
+.tool-logo:hover,
+.tool-logo:focus-visible,
+.tool-logo.active{
+  transform:translateY(-4px);
+  background:var(--soft);
+}
+
+.tool-logo::after{
+  content:attr(data-name);
+  position:absolute;
+  left:50%;
+  bottom:calc(100% + 9px);
+  transform:translate(-50%,4px);
+  padding:.35rem .65rem;
+  border-radius:6px;
+  background:var(--ink);
+  color:var(--bg);
+  font-size:.8rem;
+  line-height:1.2;
+  white-space:nowrap;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .15s ease, transform .15s ease, visibility .15s;
+  z-index:3;
+}
+
+.tool-logo:hover::after,
+.tool-logo:focus-visible::after,
+.tool-logo.active::after{
+  opacity:1;
+  visibility:visible;
+  transform:translate(-50%,0);
+}
+
+@media (max-width:640px){
+  .tools-grid{grid-template-columns:1fr}
+  .tools-panel{padding:0}
+  .tool-logos{gap:1rem; margin-top:3rem}
+  .tool-logo{width:44px;height:44px}
+  .tool-logo img{width:34px;height:34px}
+}
+
 footer{
   margin-top:6rem;
   padding:1.5rem 0 3rem;
   border-top:1px solid var(--line);
   color:var(--muted);
   font-size:.9375rem;
+  text-align:center;
 }
 
-footer p{max-width:none}
+footer p{
+  max-width:none;
+  margin:0 auto;
+  text-align:center;
+}
 
 @media (max-width:640px){
   .steps,.parts,.facts,.res,.two{
@@ -516,6 +665,7 @@ footer p{max-width:none}
   }
 
   nav{gap:.65rem}
+  .theme-toggle{width:1.8rem;height:1.8rem;font-size:1rem;padding:0}
 
   .fullscreen-btn{
     font-size:.75rem;
@@ -539,6 +689,9 @@ footer p{max-width:none}
       <a href="#controle-pid">Controle PID</a>
       <a href="#simulador">Simulador</a>
       <a href="#resultados">Resultados</a>
+      <a href="#sobre">Sobre</a>
+      <button id="theme-toggle" class="theme-toggle" type="button"
+        aria-label="Ativar modo escuro" aria-pressed="false" title="Alternar tema">◐</button>
     </nav>
 
     <button id="fullscreen-btn" class="fullscreen-btn"
@@ -933,6 +1086,16 @@ footer p{max-width:none}
     </table>
   </div>
 
+  <div class="ranking-actions" id="ranking-acoes" hidden>
+    <button
+      id="ranking-toggle"
+      class="ranking-toggle"
+      type="button"
+      aria-expanded="false">
+      Mostrar todos
+    </button>
+  </div>
+
   <h3 class="sub2">Ranking da máquina</h3>
 
   <p>
@@ -957,6 +1120,16 @@ footer p{max-width:none}
         </tr>
       </tbody>
     </table>
+  </div>
+
+  <div class="ranking-actions" id="ranking-maquinas-acoes" hidden>
+    <button
+      id="ranking-maquinas-toggle"
+      class="ranking-toggle"
+      type="button"
+      aria-expanded="false">
+      Mostrar todos
+    </button>
   </div>
 
   <h3 class="sub2">Estatísticas dos participantes</h3>
@@ -984,6 +1157,86 @@ footer p{max-width:none}
     Os resultados apresentados aqui são provenientes do banco
     de dados do projeto. A simulação não interfere no ranking.
   </p>
+
+</section>
+
+<section id="sobre">
+
+  <h2>Sobre</h2>
+
+  <p>
+    O Ball and Beam é um projeto experimental de controle e automação.
+    A proposta é demonstrar, na prática, como sensores, programação e
+    controle PID podem trabalhar juntos para equilibrar uma esfera
+    sobre uma barra. O protótipo também permite comparar o controle
+    automático com a interação manual.
+  </p>
+
+  <div class="two">
+    <div>
+      <h3>Objetivo</h3>
+      <p>
+        Construir e apresentar um sistema físico de equilíbrio,
+        tornando visíveis os conceitos de medição, realimentação
+        e correção de erro.
+      </p>
+    </div>
+    <div>
+      <h3>Desenvolvimento</h3>
+      <p>
+        O projeto reúne montagem eletrônica, programação, interface
+        web e armazenamento dos resultados para acompanhar os desafios.
+      </p>
+    </div>
+  </div>
+
+  <h3 class="sub2">Ferramentas de desenvolvimento</h3>
+
+  <p>
+    Tecnologias utilizadas na construção do protótipo, no controle
+    e no desenvolvimento deste site.
+  </p>
+
+  <div class="tools-panel">
+    <div class="tools-grid">
+      <div class="tool-item">
+        <h3>Arduino</h3>
+        <p>Controla os componentes eletrônicos, recebe os comandos do sistema e realiza a leitura do sensor ultrassônico.</p>
+      </div>
+      <div class="tool-item">
+        <h3>Python</h3>
+        <p>Executa a lógica dos modos de controle, faz a comunicação com o Arduino e processa os dados do desafio.</p>
+      </div>
+      <div class="tool-item">
+        <h3>Flask</h3>
+        <p>Disponibiliza o servidor local que conecta o painel web aos programas de controle.</p>
+      </div>
+      <div class="tool-item">
+        <h3>Supabase</h3>
+        <p>Armazena os participantes, as tentativas, os tempos e os dados utilizados nos rankings e nas estatísticas.</p>
+      </div>
+      <div class="tool-item">
+        <h3>HTML, CSS e JavaScript</h3>
+        <p>Estruturam, estilizam e dão interatividade à página, incluindo o simulador e a apresentação dos resultados.</p>
+      </div>
+      <div class="tool-item">
+        <h3>Git e GitHub</h3>
+        <p>Ajudam a versionar o código e manter o projeto organizado em um repositório.</p>
+      </div>
+    </div>
+
+    <div class="tool-logos" aria-label="Logotipos das ferramentas utilizadas">
+      <button class="tool-logo" type="button" data-name="Arduino" aria-label="Arduino" aria-pressed="false"><img src="https://cdn.simpleicons.org/arduino/00979D" alt="" loading="lazy"></button>
+      <button class="tool-logo" type="button" data-name="Python" aria-label="Python" aria-pressed="false"><img src="https://cdn.simpleicons.org/python/3776AB" alt="" loading="lazy"></button>
+      <button class="tool-logo" type="button" data-name="Flask" aria-label="Flask" aria-pressed="false"><img src="https://cdn.simpleicons.org/flask/000000" alt="" loading="lazy"></button>
+      <button class="tool-logo" type="button" data-name="Supabase" aria-label="Supabase" aria-pressed="false"><img src="https://cdn.simpleicons.org/supabase/3FCF8E" alt="" loading="lazy"></button>
+      <button class="tool-logo" type="button" data-name="HTML5" aria-label="HTML5" aria-pressed="false"><img src="https://cdn.simpleicons.org/html5/E34F26" alt="" loading="lazy"></button>
+      <button class="tool-logo" type="button" data-name="CSS3" aria-label="CSS3" aria-pressed="false"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg" alt="" loading="lazy"></button>
+      <button class="tool-logo" type="button" data-name="JavaScript" aria-label="JavaScript" aria-pressed="false"><img src="https://cdn.simpleicons.org/javascript/F7DF1E" alt="" loading="lazy"></button>
+      <button class="tool-logo" type="button" data-name="Git" aria-label="Git" aria-pressed="false"><img src="https://cdn.simpleicons.org/git/F05032" alt="" loading="lazy"></button>
+      <button class="tool-logo" type="button" data-name="GitHub" aria-label="GitHub" aria-pressed="false"><img src="https://cdn.simpleicons.org/github/181717" alt="" loading="lazy"></button>
+    </div>
+  </div>
 
 </section>
 
@@ -1259,6 +1512,16 @@ footer p{max-width:none}
   const dot = $('connection-dot');
   const message = $('conexao-supabase');
 
+  let rankingParticipantes = [];
+  let mostrarTodosParticipantes = false;
+  const rankingAcoes = $('ranking-acoes');
+  const rankingToggle = $('ranking-toggle');
+
+  let rankingMaquinas = [];
+  let mostrarTodasMaquinas = false;
+  const rankingMaquinasAcoes = $('ranking-maquinas-acoes');
+  const rankingMaquinasToggle = $('ranking-maquinas-toggle');
+
   function setConnection(online,text){
 
     dot.classList.toggle('online',online);
@@ -1359,46 +1622,29 @@ footer p{max-width:none}
     corpo.appendChild(linha);
   }
 
-  async function carregarRanking(){
+  function renderizarRankingParticipantes(){
 
     const corpo=$('ranking-corpo');
-
-    const {data,error}=await db
-      .from('tentativas')
-      .select('id,tempo_segundos,participantes(nome)')
-      .eq('concluido',true)
-      .not('participante_id','is',null)
-      .order('tempo_segundos',{ascending:true})
-      .limit(10);
-
-    if(error){
-
-      showError('Erro ao carregar ranking dos participantes:',error);
-
-      mostrarRankingVazio(
-        corpo,
-        'Não foi possível carregar o ranking dos participantes.'
-      );
-
-      return null;
-    }
-
     corpo.replaceChildren();
 
-    if(!data||data.length===0){
+    if(!rankingParticipantes.length){
 
       mostrarRankingVazio(
         corpo,
         'Nenhum resultado de participante registrado ainda.'
       );
 
-      return [];
+      rankingAcoes.hidden=true;
+      return;
     }
 
-    data.forEach((item,index)=>{
+    const resultadosVisiveis=mostrarTodosParticipantes
+      ? rankingParticipantes
+      : rankingParticipantes.slice(0,10);
+
+    resultadosVisiveis.forEach((item,index)=>{
 
       const linha=document.createElement('tr');
-
       const nome=item.participantes?.nome||'Participante sem nome';
 
       [
@@ -1417,49 +1663,76 @@ footer p{max-width:none}
 
     });
 
-    return data;
+    rankingAcoes.hidden=rankingParticipantes.length<=10;
+    rankingToggle.textContent=mostrarTodosParticipantes
+      ?'Mostrar menos'
+      :'Mostrar todos';
+
+    rankingToggle.setAttribute(
+      'aria-expanded',
+      String(mostrarTodosParticipantes)
+    );
   }
 
-  async function carregarRankingMaquinas(){
-
-    const corpo=$('ranking-maquinas-corpo');
+  async function carregarRanking(){
 
     const {data,error}=await db
       .from('tentativas')
-      .select('id,tempo_segundos,maquinas(nome)')
+      .select('id,tempo_segundos,participantes(nome)')
       .eq('concluido',true)
-      .not('maquina_id','is',null)
-      .order('tempo_segundos',{ascending:true})
-      .limit(10);
+      .not('participante_id','is',null)
+      .order('tempo_segundos',{ascending:true});
 
     if(error){
 
-      showError('Erro ao carregar ranking das máquinas:',error);
+      showError('Erro ao carregar ranking dos participantes:',error);
+      rankingParticipantes=[];
 
       mostrarRankingVazio(
-        corpo,
-        'Não foi possível carregar o ranking das máquinas. Verifique a relação maquina_id com a tabela maquinas.'
+        $('ranking-corpo'),
+        'Não foi possível carregar o ranking dos participantes.'
       );
 
+      rankingAcoes.hidden=true;
       return null;
     }
 
+    rankingParticipantes=data||[];
+    renderizarRankingParticipantes();
+
+    return rankingParticipantes;
+  }
+
+  rankingToggle.addEventListener('click',function(){
+
+    mostrarTodosParticipantes=!mostrarTodosParticipantes;
+    renderizarRankingParticipantes();
+
+  });
+
+  function renderizarRankingMaquinas(){
+
+    const corpo=$('ranking-maquinas-corpo');
     corpo.replaceChildren();
 
-    if(!data||data.length===0){
+    if(!rankingMaquinas.length){
 
       mostrarRankingVazio(
         corpo,
         'Nenhuma vitória da máquina registrada ainda.'
       );
 
-      return [];
+      rankingMaquinasAcoes.hidden=true;
+      return;
     }
 
-    data.forEach((item,index)=>{
+    const resultadosVisiveis=mostrarTodasMaquinas
+      ? rankingMaquinas
+      : rankingMaquinas.slice(0,10);
+
+    resultadosVisiveis.forEach((item,index)=>{
 
       const linha=document.createElement('tr');
-
       const nome=item.maquinas?.nome||'Máquina sem nome';
 
       [
@@ -1478,8 +1751,52 @@ footer p{max-width:none}
 
     });
 
-    return data;
+    rankingMaquinasAcoes.hidden=rankingMaquinas.length<=10;
+    rankingMaquinasToggle.textContent=mostrarTodasMaquinas
+      ?'Mostrar menos'
+      :'Mostrar todos';
+
+    rankingMaquinasToggle.setAttribute(
+      'aria-expanded',
+      String(mostrarTodasMaquinas)
+    );
   }
+
+  async function carregarRankingMaquinas(){
+
+    const {data,error}=await db
+      .from('tentativas')
+      .select('id,tempo_segundos,maquinas(nome)')
+      .eq('concluido',true)
+      .not('maquina_id','is',null)
+      .order('tempo_segundos',{ascending:true});
+
+    if(error){
+
+      showError('Erro ao carregar ranking das máquinas:',error);
+      rankingMaquinas=[];
+
+      mostrarRankingVazio(
+        $('ranking-maquinas-corpo'),
+        'Não foi possível carregar o ranking das máquinas. Verifique a relação maquina_id com a tabela maquinas.'
+      );
+
+      rankingMaquinasAcoes.hidden=true;
+      return null;
+    }
+
+    rankingMaquinas=data||[];
+    renderizarRankingMaquinas();
+
+    return rankingMaquinas;
+  }
+
+  rankingMaquinasToggle.addEventListener('click',function(){
+
+    mostrarTodasMaquinas=!mostrarTodasMaquinas;
+    renderizarRankingMaquinas();
+
+  });
 
   async function carregarEstatisticas(){
 
@@ -1691,6 +2008,70 @@ footer p{max-width:none}
 
   atualizarBotao();
 
+})();
+</script>
+
+
+<script>
+(function(){
+  const logos = Array.from(document.querySelectorAll('.tool-logo'));
+  function fecharTodos(){
+    logos.forEach(function(item){
+      item.classList.remove('active');
+      item.setAttribute('aria-pressed','false');
+    });
+  }
+  logos.forEach(function(botao){
+    botao.addEventListener('click',function(event){
+      event.stopPropagation();
+      const ativo = botao.classList.contains('active');
+      fecharTodos();
+      if(!ativo){
+        botao.classList.add('active');
+        botao.setAttribute('aria-pressed','true');
+      }
+    });
+  });
+  document.addEventListener('click',fecharTodos);
+  document.addEventListener('keydown',function(event){
+    if(event.key === 'Escape') fecharTodos();
+  });
+})();
+</script>
+
+
+<!-- ALTERNANCIA ENTRE MODO CLARO E ESCURO -->
+<script>
+(function(){
+  const botao = document.getElementById('theme-toggle');
+  const raiz = document.documentElement;
+  if(!botao) return;
+
+  let temaSalvo = null;
+  try { temaSalvo = localStorage.getItem('ball-beam-theme'); } catch(e) {}
+
+  if(temaSalvo === 'light' || temaSalvo === 'dark'){
+    raiz.setAttribute('data-theme', temaSalvo);
+  }
+
+  function atualizarBotao(){
+    const escuro = raiz.getAttribute('data-theme') === 'dark';
+    botao.textContent = '◐';
+    botao.setAttribute('aria-label', escuro ? 'Ativar modo claro' : 'Ativar modo escuro');
+    botao.setAttribute('aria-pressed', String(escuro));
+  }
+
+  botao.addEventListener('click', function(){
+    const atual = raiz.getAttribute('data-theme');
+    const escuroAgora = atual === 'dark' ||
+      (!atual && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const novoTema = escuroAgora ? 'light' : 'dark';
+    raiz.setAttribute('data-theme', novoTema);
+    try { localStorage.setItem('ball-beam-theme', novoTema); } catch(e) {}
+    atualizarBotao();
+  });
+
+  atualizarBotao();
 })();
 </script>
 
