@@ -134,30 +134,51 @@ nav a.on{
   font-size:1.05rem;
   line-height:1;
   border-radius:50%;
+  background:transparent;
+  border:1px solid transparent;
+  color:var(--ink);
+  box-shadow:none;
+  transition:background .15s ease, border-color .15s ease;
+}
+.theme-toggle:hover,
+.theme-toggle[aria-pressed="true"]{
   background:var(--soft);
-  border:1px solid var(--line);
+  border-color:var(--line);
   color:var(--ink);
 }
-.theme-toggle:hover{
-  border-color:var(--accent);
-  color:var(--accent);
-}
 
-/* BOTAO DE TELA CHEIA */
-
+/* BOTAO DE TELA CHEIA: SOMENTE O ICONE */
 .fullscreen-btn{
   flex-shrink:0;
-  padding:.4rem .8rem;
-  font-size:.85rem;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:2.25rem;
+  height:2.25rem;
+  padding:0;
+  font-size:1.35rem;
+  line-height:1;
   white-space:nowrap;
-  border-radius:8px;
+  border-radius:50%;
+  background:transparent;
+  border:1px solid transparent;
+  color:var(--ink);
+  box-shadow:none;
+  transition:background .15s ease, border-color .15s ease;
+}
+.fullscreen-btn:hover{
   background:var(--soft);
-  border:1px solid var(--line);
+  border-color:var(--line);
+  color:var(--ink);
 }
 
-.fullscreen-btn:hover{
-  border-color:var(--accent);
-  color:var(--accent);
+/* Evita o estilo de botao ativo/brilhante aplicado globalmente. */
+.theme-toggle[aria-pressed="true"],
+.fullscreen-btn[aria-pressed="true"]{
+  background:transparent;
+  border-color:transparent;
+  color:var(--ink);
+  box-shadow:none;
 }
 
 body:fullscreen{
@@ -668,8 +689,10 @@ footer p{
   .theme-toggle{width:1.8rem;height:1.8rem;font-size:1rem;padding:0}
 
   .fullscreen-btn{
-    font-size:.75rem;
-    padding:.35rem .55rem;
+    width:1.8rem;
+    height:1.8rem;
+    font-size:1.15rem;
+    padding:0;
   }
 }
 </style>
@@ -695,9 +718,7 @@ footer p{
     </nav>
 
     <button id="fullscreen-btn" class="fullscreen-btn"
-      type="button" aria-label="Ativar tela cheia">
-      ⛶ Tela cheia
-    </button>
+      type="button" aria-label="Ativar tela cheia" title="Tela cheia">⛶</button>
   </div>
 </header>
 
@@ -1152,6 +1173,31 @@ footer p{
     </div>
 
   </div>
+
+  <h3 class="sub2">Confrontos X1 — Pessoa contra Máquina</h3>
+
+  <p>
+    Placar geral dos confrontos entre os participantes e o controle automático PID.
+  </p>
+
+  <div class="res" id="estatisticas-x1">
+    <div>
+      <b id="x1-total-confrontos">—</b>
+      <span>Total de confrontos</span>
+    </div>
+    <div>
+      <b id="x1-vitorias-pessoa">—</b>
+      <span>Vitórias dos participantes</span>
+    </div>
+    <div>
+      <b id="x1-vitorias-maquina">—</b>
+      <span>Vitórias da máquina (PID)</span>
+    </div>
+  </div>
+
+  <p class="note" id="x1-status">
+    Carregando resultados do X1...
+  </p>
 
   <p class="note">
     Os resultados apresentados aqui são provenientes do banco
@@ -1836,13 +1882,46 @@ footer p{
     $('media-tempo').textContent=formatTime(media);
   }
 
+  async function carregarEstatisticasX1(){
+
+    const totalEl = $('x1-total-confrontos');
+    const pessoaEl = $('x1-vitorias-pessoa');
+    const maquinaEl = $('x1-vitorias-maquina');
+    const statusEl = $('x1-status');
+
+    const {data,error} = await db
+      .from('resultados_x1')
+      .select('vencedor');
+
+    if(error){
+      console.error('Erro ao carregar estatísticas do X1:', error);
+      totalEl.textContent = '—';
+      pessoaEl.textContent = '—';
+      maquinaEl.textContent = '—';
+      statusEl.textContent = 'Não foi possível carregar o placar do X1. Verifique a permissão de leitura da tabela resultados_x1 no Supabase.';
+      return null;
+    }
+
+    const resultados = data || [];
+    const vitoriasPessoa = resultados.filter(item => item.vencedor === 'pessoa').length;
+    const vitoriasMaquina = resultados.filter(item => item.vencedor === 'maquina').length;
+
+    totalEl.textContent = resultados.length;
+    pessoaEl.textContent = vitoriasPessoa;
+    maquinaEl.textContent = vitoriasMaquina;
+    statusEl.textContent = 'Placar atualizado com os confrontos registrados no Supabase.';
+
+    return resultados;
+  }
+
   async function atualizarTudo(){
 
     const resultados=await Promise.all([
       carregarEstado(),
       carregarRanking(),
       carregarRankingMaquinas(),
-      carregarEstatisticas()
+      carregarEstatisticas(),
+      carregarEstatisticasX1()
     ]);
 
     return resultados[0] &&
@@ -1900,6 +1979,16 @@ footer p{
           }
         )
 
+        .on(
+          'postgres_changes',
+          {
+            event:'*',
+            schema:'public',
+            table:'resultados_x1'
+          },
+          carregarEstatisticasX1
+        )
+
         .subscribe(status=>{
 
           if(status==='SUBSCRIBED'){
@@ -1932,6 +2021,7 @@ footer p{
         await carregarRanking();
         await carregarRankingMaquinas();
         await carregarEstatisticas();
+        await carregarEstatisticasX1();
 
       },15000);
 
@@ -1964,13 +2054,14 @@ footer p{
 
     const ativo = !!document.fullscreenElement;
 
-    btn.textContent = ativo
-      ? '⛶ Sair da tela cheia'
-      : '⛶ Tela cheia';
-
+    btn.textContent = '⛶';
     btn.setAttribute(
       'aria-label',
       ativo ? 'Sair da tela cheia' : 'Ativar tela cheia'
+    );
+    btn.setAttribute(
+      'title',
+      ativo ? 'Sair da tela cheia' : 'Tela cheia'
     );
 
   }
